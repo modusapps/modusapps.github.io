@@ -62,6 +62,7 @@
             <option value="splitChunks">Split text into chunks</option>
             <option value="shuffleArray">Shuffle Array elements</option>
             <option value="formatJson">formatJson</option>
+            <option value="JSON.stringify">JSON.stringify</option>
           </select>
           <button id="transformBtn" class="btn btn-primary">Transform</button>
         </div>
@@ -158,6 +159,15 @@
           res = JSON.stringify(textJson, null, 2);
         } else if (what === 'formatJson') {
           res = JSON.stringify(JSON.parse(text), null, 2);
+        } else if (what === 'JSON.stringify') {
+          let obj;
+          try {
+            obj = JSON.parse(text);
+          } catch (e) {
+            // Try eval as fallback for JavaScript object syntax like {a:1}
+            obj = eval('(' + text + ')');
+          }
+          res = JSON.stringify(obj);
         }
       } catch (e) {
         res = e.message;
