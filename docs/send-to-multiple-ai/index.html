@@ -4,7 +4,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Send to AI - Free AI Chat Integration</title>
+  <title>Send to Multiple AI - Send the Same Text to Free AI Chats</title>
   <style>
     * {
       margin: 0;
@@ -118,10 +118,17 @@
       margin-bottom: 15px;
     }
 
+    .intro {
+      font-size: 1.1em;
+      color: #444;
+      max-width: 800px;
+    }
+
     .features-grid {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
       gap: 30px;
+      margin-top: 15px;
       margin-bottom: 40px;
     }
 
@@ -150,105 +157,63 @@
       line-height: 1.5;
     }
 
-    .gallery {
-      margin-top: 40px;
-    }
-
-    .gallery-grid {
+    .steps {
+      margin-top: 15px;
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
       gap: 20px;
     }
 
-    .gallery-item {
+    .step {
       background: #f8f9fa;
       padding: 15px;
       border-radius: 8px;
-      overflow: hidden;
     }
 
-    .gallery-item img {
+    .step h3 {
+      color: #000;
+      margin: 12px 0 0;
+      font-size: 1.05em;
+    }
+
+    .placeholder {
       width: 100%;
       height: 300px;
-      object-fit: cover;
+      border: 2px dashed #667eea;
       border-radius: 6px;
-      display: block;
+      background: white;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #999;
+      font-size: 0.95em;
+      text-align: center;
+      padding: 20px;
     }
 
-    .gallery-item p {
-      margin-top: 12px;
-      color: #dc143c;
-      font-weight: 700;
-      font-size: 1.1em;
+    .placeholder.video {
+      width: 840px;
+      max-width: 100%;
+      height: 472px;
+      background: rgba(255, 255, 255, 0.1);
+      border-color: rgba(255, 255, 255, 0.7);
+      color: rgba(255, 255, 255, 0.9);
     }
 
-    .what-you-can {
-      background: transparent;
-      padding: 0;
-      border-radius: 0;
-      margin-bottom: 0;
-    }
-
-    .what-you-can h3 {
-      color: #000;
-      margin-bottom: 15px;
-      font-size: 1.1em;
-    }
-
-    .what-you-can ul {
+    .ai-list {
       list-style: none;
-      margin-left: 0;
+      margin-top: 15px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
     }
 
-    .what-you-can li {
-      padding: 8px 0;
-      padding-left: 25px;
-      position: relative;
+    .ai-list li {
+      background: #f8f9fa;
+      border-radius: 6px;
+      padding: 8px 16px;
       color: #444;
       font-size: 0.95em;
-    }
-
-    .what-you-can li:before {
-      content: "→";
-      position: absolute;
-      left: 0;
-      color: #000;
-      font-weight: bold;
-      font-size: 1em;
-    }
-
-    .capabilities {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 30px;
-      margin-top: 15px;
-    }
-
-    .capabilities>div h3 {
-      color: #000;
-      margin-bottom: 12px;
-      font-size: 1.05em;
-      font-weight: 600;
-    }
-
-    .capabilities ul {
-      list-style: none;
-    }
-
-    .capabilities li {
-      padding: 6px 0;
-      padding-left: 22px;
-      position: relative;
-      color: #555;
-      font-size: 0.95em;
-    }
-
-    .capabilities li:before {
-      content: "→";
-      position: absolute;
-      left: 0;
-      color: #000;
-      font-weight: bold;
     }
 
     .cta-section {
@@ -272,31 +237,27 @@
       opacity: 0.95;
     }
 
-    .cta-button {
-      display: inline-block;
-      background: white;
-      color: #667eea;
-      padding: 15px 40px;
-      border-radius: 6px;
-      text-decoration: none;
-      font-weight: 600;
-      font-size: 1.05em;
-      transition: transform 0.3s ease, box-shadow 0.3s ease;
-      border: none;
-      cursor: pointer;
-    }
-
-    .cta-button:hover {
-      transform: scale(1.05);
-      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
-    }
-
     footer {
       background: #f8f9fa;
       padding: 30px 40px;
       text-align: center;
       color: #999;
       border-top: 1px solid #eee;
+    }
+
+    .policy .date {
+      color: #666;
+      margin-bottom: 10px;
+    }
+
+    .policy p,
+    .policy li {
+      color: #444;
+      font-size: 0.97em;
+    }
+
+    .policy ul {
+      margin: 10px 0 10px 22px;
     }
 
     @media (max-width: 768px) {
@@ -324,12 +285,12 @@
         grid-template-columns: 1fr;
       }
 
-      .capabilities {
+      .steps {
         grid-template-columns: 1fr;
       }
 
-      .gallery-grid {
-        grid-template-columns: 1fr;
+      .placeholder.video {
+        height: 240px;
       }
     }
   </style>
@@ -338,16 +299,16 @@
 <body>
   <div class="container">
     <div class="logo-section">
-      <img src="images/128.png" alt="Send to AI Logo" class="logo">
+      <img src="logo.svg" alt="Send to Multiple AI Logo" class="logo">
     </div>
 
     <header>
-      <h1>Send to AI</h1>
-      <p class="tagline">Send YouTube videos, webpages, or text selections to free AI chats for conversation<br />
+      <h1>Send to Multiple AI</h1>
+      <p class="tagline">Send the same text to multiple free AI chats at the same time<br />
         Free. No API keys, no hassle</p>
       <div class="install-buttons">
-        <a href="https://chromewebstore.google.com/detail/send-to-ai/hahllcpdbbgpjehdpmojihpbignaimpn" target="_blank"
-          rel="noopener noreferrer" class="install-btn">
+        <!-- TODO: replace # with the Chrome Web Store listing URL for this extension -->
+        <a href="#" class="install-btn">
           Install for Chrome
         </a>
         <a href="#" onClick="alert('available soon');return false;" target="_blank" rel="noopener noreferrer"
@@ -356,82 +317,62 @@
         </a>
       </div>
       <div style="margin-top: 30px; display: flex; justify-content: center;">
-        <iframe width="840" height="472" src="https://www.youtube.com/embed/RBJ5u7els10?si=K3WI3VNetWbW1Iud"
-          title="YouTube video player" frameborder="0"
-          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-          referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
-
+        <!-- PLACEHOLDER: demo video. Replace this div with an embed when ready. -->
+        <div class="placeholder video">Demo video placeholder</div>
       </div>
     </header>
 
     <div class="main-content">
       <section>
-        <h2>What You Can Select</h2>
-        <div class="what-you-can">
-          <ul>
-            <li><strong>YouTube Videos</strong> — We'll extract the transcript and send it to your AI</li>
-            <li><strong>Webpages</strong> — We'll grab the content and prepare it for analysis</li>
-            <li><strong>Text Selections</strong> — Right-click any text and select it to send</li>
-          </ul>
-        </div>
-      </section>
-
-      <section>
-        <h2>What You Can Do</h2>
-        <div class="capabilities">
-          <div>
-            <h3>Content Preparation</h3>
-            <ul>
-              <li>Save custom prompts by name</li>
-              <li>Select a prompt from your list before sending</li>
-              <li>Edit the content before sending</li>
-              <li>Copy to clipboard anytime</li>
-            </ul>
-          </div>
-          <div>
-            <h3>Choose Your AI Service</h3>
-            <ul>
-              <li>Pick ChatGPT, Claude, Gemini, DeepSeek, or Grok</li>
-              <li>Select a different service every time</li>
-              <li>No need to choose in advance</li>
-            </ul>
-          </div>
-        </div>
-        <p style="margin-top: 20px; color: #666; text-align: center;">
-          <em>No API keys required. We inject scripts directly into the page. Totally free!</em>
+        <h2>What It Does</h2>
+        <p class="intro">
+          Send to Multiple AI sends the same text to several free AI chat services at the same time.
+          Ask one question, get answers from many AIs, and compare them.
         </p>
       </section>
 
       <section>
+        <h2>Key Features</h2>
+        <div class="features-grid">
+          <div class="feature-card">
+            <h3>One Text, Many AIs</h3>
+            <p>Send the same text to several AI chats in one action instead of copying and pasting it into each one.</p>
+          </div>
+          <div class="feature-card">
+            <h3>Free AI Services</h3>
+            <p>Works with free AI chats, including ChatGPT, Claude, Gemini, DeepSeek, and Grok.</p>
+          </div>
+          <div class="feature-card">
+            <h3>No API Keys</h3>
+            <p>No API keys or accounts to set up. The extension works with the AI chat pages you already use.</p>
+          </div>
+        </div>
+      </section>
+
+      <section>
         <h2>How It Works</h2>
-        <div class="gallery">
-          <div class="gallery-grid">
-            <div class="gallery-item">
-              <p>Extract YouTube Transcripts</p>
-              <img src="images/01 yt.png" alt="YouTube Integration">
-            </div>
-            <div class="gallery-item">
-              <p>Grab Webpage Content</p>
-              <img src="images/02 page.png" alt="Webpage Content">
-            </div>
-            <div class="gallery-item">
-              <p>Right-Click & Select Text</p>
-              <img src="images/03 right.png" alt="Text Selection">
-            </div>
-            <div class="gallery-item">
-              <p>Send to Your Favorite AI</p>
-              <img src="images/04 chat.png" alt="Send to AI">
-            </div>
+        <div class="steps">
+          <div class="step">
+            <div class="placeholder">Screenshot placeholder:<br>enter your text</div>
+            <h3>1. Enter Your Text</h3>
+          </div>
+          <div class="step">
+            <div class="placeholder">Screenshot placeholder:<br>choose AI services</div>
+            <h3>2. Choose Your AIs</h3>
+          </div>
+          <div class="step">
+            <div class="placeholder">Screenshot placeholder:<br>sent to all AIs</div>
+            <h3>3. Send to All at Once</h3>
           </div>
         </div>
       </section>
 
       <section class="cta-section">
-        <h2>Ready to Streamline Your Workflow?</h2>
-        <p>Install Send to AI now and start sending content to your favorite AI services instantly.</p>
+        <h2>Ready to Compare AI Answers?</h2>
+        <p>Install Send to Multiple AI and send your text to several free AI chats at the same time.</p>
         <div class="install-buttons">
-          <a href="https://chromewebstore.google.com/detail/send-to-ai/hahllcpdbbgpjehdpmojihpbignaimpn" target="_blank"
-            rel="noopener noreferrer" class="install-btn" style="background: white; color: #667eea;">
+          <!-- TODO: replace # with the Chrome Web Store listing URL for this extension -->
+          <a href="#" class="install-btn" style="background: white; color: #667eea;">
             Install for Chrome
           </a>
           <a href="#" onClick="alert('available soon');return false;" target="_blank" rel="noopener noreferrer"
@@ -444,12 +385,11 @@
       <a name="privacy"></a>
       <section id="policy" class="policy">
         <h1>Privacy Policy</h1>
-        <div class="date"><strong>Effective Date:</strong> June 17, 2026</div>
+        <div class="date"><strong>Effective Date:</strong> December 16, 2026</div>
 
         <h2>1. Overview</h2>
         <p>
-          This Chrome extension enables users to send selected content (such as YouTube transcripts,
-          web page text, or highlighted text) to AI chat services for processing.
+          This Chrome extension lets users send the same text to multiple AI chat services at the same time.
         </p>
         <p>
           We are committed to protecting user privacy and minimizing data collection.
@@ -458,43 +398,40 @@
         <h2>2. Information We Access</h2>
         <p>The extension may access the following data only when the user initiates an action:</p>
         <ul>
-          <li>Selected text on web pages</li>
-          <li>Content of the active tab</li>
-          <li>YouTube video transcripts (when available)</li>
-          <li>Page URL and basic metadata required for processing</li>
+          <li>Text entered or selected by the user for sending</li>
+          <li>Content of the AI chat pages the user chooses to send to</li>
         </ul>
 
         <h2>3. How Data Is Used</h2>
         <p>
-          Data is used only to send user-selected content to the chosen AI service for processing,
-          such as summarization, rewriting, or explanation.
+          Data is used only to send the user's text to the AI services the user chooses,
+          so the user can get responses from them.
         </p>
         <p>No tracking or profiling is performed.</p>
 
         <h2>4. Data Storage</h2>
         <ul>
           <li>No user content is permanently stored</li>
-          <li>Local browser storage may be used for preferences (e.g. AI provider, prefixes)</li>
+          <li>Local browser storage may be used for preferences (e.g. selected AI services)</li>
           <li>No browsing history is collected</li>
         </ul>
 
         <h2>5. Data Sharing</h2>
         <p>
-          We do not sell or share user data. Content is only sent to AI services chosen by the user
+          We do not sell or share user data. Text is only sent to AI services chosen by the user
           at the time of use.
         </p>
 
         <h2>6. Permissions Used</h2>
         <ul>
-          <li><strong>Active Tab</strong> – read page content when requested</li>
-          <li><strong>Scripting</strong> – extract or inject content into AI pages</li>
-          <li><strong>Context Menus</strong> – enable right-click actions</li>
+          <li><strong>Active Tab</strong> – access the AI chat pages the user sends text to</li>
+          <li><strong>Scripting</strong> – enter text and send it on AI chat pages</li>
           <li><strong>Storage</strong> – save user preferences locally</li>
           <li><strong>Tabs</strong> – open AI chat pages</li>
         </ul>
 
         <h2>7. Third-Party Services</h2>
-        <p>When using AI providers, data may be sent to:</p>
+        <p>When using AI providers, the text you send may be sent to:</p>
         <ul>
           <li>OpenAI (ChatGPT)</li>
           <li>Anthropic (Claude)</li>
@@ -515,7 +452,7 @@
 
         <h2>9. User Control</h2>
         <p>
-          Users can disable or remove the extension at any time and control what content is shared.
+          Users can disable or remove the extension at any time and control what text is shared.
         </p>
 
         <h2>10. Changes</h2>
@@ -527,14 +464,11 @@
         <p>
           Email: <strong>softwareengsolutions@gmail.com</strong>
         </p>
-        <p>
-          <a href="https://www.facebook.com/sendToAi/" rel="nofollow">Facebook page</a>
-        </p>
       </section>
     </div>
 
     <footer>
-      <p>&copy; 2026 Send to AI. All rights reserved. | Made with ❤️ for content creators and researchers</p>
+      <p>&copy; 2026 Send to Multiple AI. All rights reserved.</p>
     </footer>
   </div>
 </body>
