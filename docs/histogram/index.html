@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Number to Histogram</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .container {
+      background: white;
+      border-radius: 20px;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+      padding: 40px;
+      max-width: 600px;
+      width: 100%;
+    }
+
+    h1 {
+      font-size: 32px;
+      font-weight: 700;
+      color: #2d3748;
+      margin-bottom: 10px;
+      text-align: center;
+    }
+
+    .subtitle {
+      text-align: center;
+      color: #718096;
+      font-size: 15px;
+      margin-bottom: 30px;
+    }
+
+    .input-group {
+      margin-bottom: 30px;
+    }
+
+    label {
+      display: block;
+      font-weight: 600;
+      color: #2d3748;
+      margin-bottom: 10px;
+      font-size: 15px;
+    }
+
+    input[type="text"] {
+      width: 100%;
+      padding: 12px 16px;
+      border: 2px solid #e2e8f0;
+      border-radius: 10px;
+      font-size: 16px;
+      transition: all 0.3s ease;
+      font-family: 'Monaco', 'Menlo', monospace;
+    }
+
+    input[type="text"]:focus {
+      outline: none;
+      border-color: #667eea;
+      box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+    }
+
+    .histogram-container {
+      margin-top: 40px;
+      display: none;
+    }
+
+    .histogram-container.show {
+      display: block;
+    }
+
+    .histogram-title {
+      font-size: 18px;
+      font-weight: 600;
+      color: #2d3748;
+      margin-bottom: 20px;
+    }
+
+    .digit-histogram {
+      display: flex;
+      align-items: stretch;
+      justify-content: center;
+      gap: 8px;
+      height: 300px;
+      background: #f7fafc;
+      border-radius: 8px;
+      padding: 20px;
+      margin-bottom: 20px;
+      overflow-x: auto;
+    }
+
+    .digit-row {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      flex: 1 1 0;
+      min-width: 18px;
+      min-height: 0;
+      max-width: 50px;
+    }
+
+    .digit-label {
+      text-align: center;
+      font-weight: 700;
+      font-size: 16px;
+      color: #2d3748;
+      flex: 0 0 auto;
+      line-height: 1;
+    }
+
+    .digit-bar-container {
+      width: 100%;
+      flex: 1 1 auto;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      position: relative;
+    }
+
+    .digit-bar {
+      width: 100%;
+      height: 0;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      border-radius: 4px 4px 0 0;
+      transition: height 0.3s ease;
+      display: flex;
+      align-items: flex-start;
+      justify-content: center;
+      color: white;
+      font-weight: 700;
+      font-size: 12px;
+      line-height: 1;
+      padding-top: 4px;
+      box-sizing: border-box;
+      overflow: hidden;
+    }
+
+    .digit-count {
+      display: none;
+    }
+
+    .info-box {
+      background: #f0f4ff;
+      border-left: 4px solid #667eea;
+      padding: 15px;
+      border-radius: 8px;
+      margin-top: 30px;
+      font-size: 14px;
+      color: #4a5568;
+      line-height: 1.6;
+    }
+
+    .info-box strong {
+      color: #2d3748;
+    }
+
+    .error {
+      color: #e53e3e;
+      font-size: 14px;
+      margin-top: 10px;
+      display: none;
+    }
+
+    .error.show {
+      display: block;
+    }
+
+    @media (max-width: 600px) {
+      .container {
+        padding: 25px;
+      }
+
+      h1 {
+        font-size: 24px;
+      }
+
+      .digit-histogram {
+        height: 240px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="container">
+    <h1>Number to Histogram</h1>
+    <p class="subtitle">Visualize digits to aid memorizing numbers</p>
+
+    <div class="input-group">
+      <label for="numberInput">Enter a number:</label>
+      <input type="text" id="numberInput" placeholder="e.g., 3.14159 or 1234567890" autocomplete="off">
+      <div class="error" id="error"></div>
+    </div>
+
+    <div class="histogram-container" id="histogramContainer">
+      <div class="histogram-title">Digit Heights</div>
+      <div class="digit-histogram" id="histogram"></div>
+      <div class="info-box">
+        <strong>How to use:</strong> Each vertical bar is one digit of your number, left to right. Its height shows that
+        digit's value: 0 is almost zero, 9 is 100%. The digit is printed under its bar.
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const numberInput = document.getElementById('numberInput');
+    const histogramContainer = document.getElementById('histogramContainer');
+    const histogram = document.getElementById('histogram');
+    const errorDiv = document.getElementById('error');
+
+    function extractDigits(input) {
+      return input.replace(/[^0-9]/g, '');
+    }
+
+    function renderHistogram(digits) {
+      histogram.innerHTML = '';
+
+      for (const char of digits) {
+        const digit = parseInt(char, 10);
+        const percentage = digit === 0 ? 2 : (digit / 9) * 100;
+
+        const row = document.createElement('div');
+        row.className = 'digit-row';
+
+        const barContainer = document.createElement('div');
+        barContainer.className = 'digit-bar-container';
+
+        const bar = document.createElement('div');
+        bar.className = 'digit-bar';
+        bar.style.height = percentage + '%';
+        if (digit === 0) {
+          bar.style.minHeight = '3px';
+        }
+
+        barContainer.appendChild(bar);
+
+        const label = document.createElement('div');
+        label.className = 'digit-label';
+        label.textContent = digit;
+
+        row.appendChild(barContainer);
+        row.appendChild(label);
+
+        histogram.appendChild(row);
+      }
+    }
+
+    function handleInput() {
+      const input = numberInput.value.trim();
+      errorDiv.classList.remove('show');
+
+      if (!input) {
+        histogramContainer.classList.remove('show');
+        return;
+      }
+
+      const digits = extractDigits(input);
+
+      if (digits.length === 0) {
+        errorDiv.textContent = 'No digits found in input';
+        errorDiv.classList.add('show');
+        histogramContainer.classList.remove('show');
+        return;
+      }
+
+      renderHistogram(digits);
+      histogramContainer.classList.add('show');
+    }
+
+    numberInput.addEventListener('input', handleInput);
+    numberInput.focus();
+  </script>
+</body>
+
+</html>
