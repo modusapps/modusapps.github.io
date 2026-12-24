@@ -204,6 +204,7 @@
     .actions {
       display: flex;
       justify-content: flex-end;
+      gap: 10px;
       margin-top: 16px;
     }
 
@@ -216,6 +217,18 @@
 
     .btn-calc:hover {
       background: var(--accent-dark);
+    }
+
+    .btn-secondary {
+      padding: 11px 18px;
+      background: #eef1f7;
+      color: var(--ink);
+      border-color: var(--line);
+      font-size: 14px;
+    }
+
+    .btn-secondary:hover {
+      background: #e3e8f2;
     }
 
     .error-banner {
@@ -404,6 +417,7 @@
       </div>
 
       <div class="actions">
+        <button type="button" class="btn-secondary" id="shareBtn" title="Put current inputs in the URL">Share link</button>
         <button type="submit" class="btn-calc">Enter</button>
       </div>
     </form>
@@ -526,10 +540,7 @@
       update();
     });
 
-    // Seed default chunks
-    createChunkRow(expenseListEl, 1500, 30);
-    createChunkRow(salaryListEl, 4000, 20);
-    syncAddButtons();
+    const shareBtn = document.getElementById('shareBtn');
 
     function readChunks(listEl) {
       const chunks = [];
@@ -551,6 +562,71 @@
       }
       if (afterLast) return chunks[chunks.length - 1].amount;
       return 0;
+    }
+
+    function rawChunkPairs(listEl) {
+      const pairs = [];
+      for (const row of listEl.children) {
+        const amount = row.querySelector('.chunk-amount').value.trim();
+        const years = row.querySelector('.chunk-years').value.trim();
+        pairs.push(amount + ':' + years);
+      }
+      return pairs;
+    }
+
+    function buildQuery() {
+      const params = new URLSearchParams();
+      params.set('age', ageEl.value);
+      params.set('inflation', inflationEl.value);
+      params.set('capital', capitalEl.value);
+      params.set('return', returnEl.value);
+      rawChunkPairs(expenseListEl).forEach(function (p) { params.append('exp', p); });
+      rawChunkPairs(salaryListEl).forEach(function (p) { params.append('sal', p); });
+      return params.toString();
+    }
+
+    function parseChunksParam(entries) {
+      const chunks = [];
+      for (const entry of entries) {
+        const parts = entry.split(':');
+        if (parts.length !== 2) return null;
+        const amount = parseFloat(parts[0]);
+        const years = parseFloat(parts[1]);
+        if (!isFinite(amount) || amount < 0) return null;
+        if (!isFinite(years) || years <= 0) return null;
+        chunks.push({ amount: amount, years: Math.floor(years) });
+      }
+      if (chunks.length === 0 || chunks.length > MAX_CHUNKS) return null;
+      return chunks;
+    }
+
+    function replaceChunks(listEl, chunks) {
+      listEl.innerHTML = '';
+      chunks.forEach(function (c) {
+        createChunkRow(listEl, c.amount, c.years);
+      });
+    }
+
+    function applyQuery() {
+      const params = new URLSearchParams(window.location.search);
+      if (params.has('age')) ageEl.value = params.get('age');
+      if (params.has('inflation')) inflationEl.value = params.get('inflation');
+      if (params.has('capital')) capitalEl.value = params.get('capital');
+      if (params.has('return')) returnEl.value = params.get('return');
+
+      const expenses = parseChunksParam(params.getAll('exp'));
+      if (expenses) replaceChunks(expenseListEl, expenses);
+      const salaries = parseChunksParam(params.getAll('sal'));
+      if (salaries) replaceChunks(salaryListEl, salaries);
+    }
+
+    function init() {
+      // Seed default chunks
+      createChunkRow(expenseListEl, 1500, 30);
+      createChunkRow(salaryListEl, 4000, 20);
+      applyQuery();
+      syncAddButtons();
+      update();
     }
 
     function money(v) {
@@ -785,7 +861,11 @@
     form.addEventListener('input', update);
     form.addEventListener('change', update);
 
-    update();
+    shareBtn.addEventListener('click', function () {
+      window.location.search = buildQuery();
+    });
+
+    init();
   </script>
 </body>
 
