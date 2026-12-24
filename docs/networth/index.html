@@ -86,18 +86,26 @@
       color: var(--muted);
     }
 
-    input[type="number"] {
+    input[type="number"],
+    textarea {
       width: 100%;
       padding: 10px 12px;
       border: 1.5px solid #dfe4ec;
       border-radius: 10px;
       font-size: 15px;
+      font-family: inherit;
       color: var(--ink);
       background: #fff;
       transition: border-color 0.15s ease, box-shadow 0.15s ease;
     }
 
-    input[type="number"]:focus {
+    textarea {
+      resize: vertical;
+      min-height: 42px;
+    }
+
+    input[type="number"]:focus,
+    textarea:focus {
       outline: none;
       border-color: var(--accent);
       box-shadow: 0 0 0 3px rgba(67, 97, 238, 0.12);
@@ -317,9 +325,7 @@
     }
 
     th:nth-child(1),
-    th:nth-child(2),
-    td:nth-child(1),
-    td:nth-child(2) {
+    td:nth-child(1) {
       text-align: left;
     }
 
@@ -377,22 +383,25 @@
   <div class="container">
     <header>
       <h1>Net Worth Projection</h1>
-      <p>Project your net worth year by year up to age 90. Amounts are in today's money and grow with inflation.</p>
+      <p>Project your net worth year by year until your chosen age. Amounts are in today's money and grow with inflation.</p>
     </header>
 
     <form id="form" class="panel" novalidate>
       <div class="grid">
-        <label class="field">Current age
-          <input type="number" id="age" value="30" min="0" max="90" step="1">
+        <label class="field">Year born
+          <input type="number" id="bornYear" value="1983" min="1900" max="2100" step="1" placeholder="1983">
+        </label>
+        <label class="field">Until what age
+          <input type="number" id="untilAge" value="90" min="0" max="99" step="1" placeholder="90">
         </label>
         <label class="field">Average inflation (%)
           <input type="number" id="inflation" value="3" step="0.1">
         </label>
-        <label class="field">Initial capital ($)
-          <input type="number" id="capital" value="10000" min="0" step="500">
+        <label class="field">Initial capital
+          <input type="number" id="capital" value="1000000" min="0" step="500">
         </label>
         <label class="field">Expected annual return (%)
-          <input type="number" id="returnRate" value="7" step="0.1">
+          <input type="number" id="returnRate" value="6" step="0.1">
         </label>
       </div>
 
@@ -402,17 +411,17 @@
             <h3>Monthly expenses</h3>
             <button type="button" class="btn-add" id="addExpense">+ Add chunk</button>
           </div>
-          <p class="hint">Chunks run one after another. After the last chunk, the last expense amount continues.</p>
+          <p class="hint">Chunks run one after another. After the last chunk, the last expense amount continues. Leave years empty on the last chunk to run through the chosen final age.</p>
           <div class="chunk-list" id="expenseChunks"></div>
         </div>
 
         <div class="chunk-group">
           <div class="chunk-group-header">
-            <h3>Monthly salary</h3>
-            <button type="button" class="btn-add" id="addSalary">+ Add chunk</button>
+            <h3>Monthly net income</h3>
+            <button type="button" class="btn-add" id="addIncome">+ Add chunk</button>
           </div>
-          <p class="hint">Chunks run one after another. After the last chunk, salary stops (retirement).</p>
-          <div class="chunk-list" id="salaryChunks"></div>
+          <p class="hint">Chunks run one after another. After the last chunk, net income stops (retirement). Leave years empty on the last chunk to run through the chosen final age.</p>
+          <div class="chunk-list" id="incomeChunks"></div>
         </div>
       </div>
 
@@ -437,14 +446,13 @@
           <table>
             <thead>
               <tr>
-                <th>Age</th>
-                <th>Year</th>
-                <th>Monthly salary</th>
+                <th>Age (year)</th>
+                <th>Monthly net income</th>
                 <th>Monthly expenses</th>
                 <th>Annual cash flow</th>
                 <th>Investment growth</th>
                 <th>Net worth</th>
-                <th>Net worth (today's $)</th>
+                <th>Net worth (today's money)</th>
               </tr>
             </thead>
             <tbody id="tableBody"></tbody>
@@ -454,23 +462,25 @@
     </div>
 
     <footer>
-      <a href="/">Modus Apps</a>
+      <p>Works with any currency — amounts are shown without a currency symbol.</p>
+      <p><a href="/">Modus Apps</a></p>
     </footer>
   </div>
 
   <script>
-    const MAX_AGE = 90;
+    const DEFAULT_UNTIL_AGE = 90;
     const MAX_CHUNKS = 3;
 
     const form = document.getElementById('form');
-    const ageEl = document.getElementById('age');
+    const bornEl = document.getElementById('bornYear');
+    const untilEl = document.getElementById('untilAge');
     const inflationEl = document.getElementById('inflation');
     const capitalEl = document.getElementById('capital');
     const returnEl = document.getElementById('returnRate');
     const expenseListEl = document.getElementById('expenseChunks');
-    const salaryListEl = document.getElementById('salaryChunks');
+    const incomeListEl = document.getElementById('incomeChunks');
     const addExpenseBtn = document.getElementById('addExpense');
-    const addSalaryBtn = document.getElementById('addSalary');
+    const addIncomeBtn = document.getElementById('addIncome');
     const errorBanner = document.getElementById('errorBanner');
     const resultsEl = document.getElementById('results');
     const summaryEl = document.getElementById('summary');
@@ -483,7 +493,7 @@
 
       const amountLabel = document.createElement('label');
       amountLabel.className = 'field';
-      amountLabel.textContent = 'Monthly ($, today)';
+      amountLabel.textContent = 'Monthly (today)';
       const amountInput = document.createElement('input');
       amountInput.type = 'number';
       amountInput.min = '0';
@@ -494,12 +504,13 @@
 
       const yearsLabel = document.createElement('label');
       yearsLabel.className = 'field';
-      yearsLabel.textContent = 'Years';
+      yearsLabel.textContent = 'Years (empty = rest)';
       const yearsInput = document.createElement('input');
       yearsInput.type = 'number';
       yearsInput.min = '1';
       yearsInput.step = '1';
-      yearsInput.value = years;
+      yearsInput.placeholder = 'rest';
+      yearsInput.value = (years === Infinity || years === null || years === undefined) ? '' : years;
       yearsInput.className = 'chunk-years';
       yearsLabel.appendChild(yearsInput);
 
@@ -523,7 +534,7 @@
 
     function syncAddButtons() {
       addExpenseBtn.disabled = expenseListEl.children.length >= MAX_CHUNKS;
-      addSalaryBtn.disabled = salaryListEl.children.length >= MAX_CHUNKS;
+      addIncomeBtn.disabled = incomeListEl.children.length >= MAX_CHUNKS;
     }
 
     addExpenseBtn.addEventListener('click', function () {
@@ -533,9 +544,9 @@
       update();
     });
 
-    addSalaryBtn.addEventListener('click', function () {
-      if (salaryListEl.children.length >= MAX_CHUNKS) return;
-      createChunkRow(salaryListEl, 3000, 10);
+    addIncomeBtn.addEventListener('click', function () {
+      if (incomeListEl.children.length >= MAX_CHUNKS) return;
+      createChunkRow(incomeListEl, 3000, 10);
       syncAddButtons();
       update();
     });
@@ -544,10 +555,18 @@
 
     function readChunks(listEl) {
       const chunks = [];
-      for (const row of listEl.children) {
+      const rows = Array.from(listEl.children);
+      for (let i = 0; i < rows.length; i++) {
+        const row = rows[i];
+        const isLast = i === rows.length - 1;
         const amount = parseFloat(row.querySelector('.chunk-amount').value);
-        const years = parseFloat(row.querySelector('.chunk-years').value);
+        const yearsRaw = row.querySelector('.chunk-years').value.trim();
         if (!isFinite(amount) || amount < 0) return null;
+        if (isLast && (yearsRaw === '' || yearsRaw === '0' || yearsRaw.toLowerCase() === 'rest')) {
+          chunks.push({ amount: amount, years: Infinity });
+          continue;
+        }
+        const years = parseFloat(yearsRaw);
         if (!isFinite(years) || years <= 0) return null;
         chunks.push({ amount: amount, years: Math.floor(years) });
       }
@@ -566,33 +585,42 @@
 
     function rawChunkPairs(listEl) {
       const pairs = [];
-      for (const row of listEl.children) {
+      const rows = Array.from(listEl.children);
+      rows.forEach(function (row, i) {
         const amount = row.querySelector('.chunk-amount').value.trim();
-        const years = row.querySelector('.chunk-years').value.trim();
+        let years = row.querySelector('.chunk-years').value.trim();
+        if (i === rows.length - 1 && (years === '' || years === '0')) years = 'rest';
         pairs.push(amount + ':' + years);
-      }
+      });
       return pairs;
     }
 
     function buildQuery() {
       const params = new URLSearchParams();
-      params.set('age', ageEl.value);
+      params.set('born', bornEl.value);
+      params.set('until', untilEl.value.trim());
       params.set('inflation', inflationEl.value);
       params.set('capital', capitalEl.value);
       params.set('return', returnEl.value);
       rawChunkPairs(expenseListEl).forEach(function (p) { params.append('exp', p); });
-      rawChunkPairs(salaryListEl).forEach(function (p) { params.append('sal', p); });
+      rawChunkPairs(incomeListEl).forEach(function (p) { params.append('inc', p); });
       return params.toString();
     }
 
     function parseChunksParam(entries) {
       const chunks = [];
-      for (const entry of entries) {
-        const parts = entry.split(':');
+      for (let i = 0; i < entries.length; i++) {
+        const parts = entries[i].split(':');
         if (parts.length !== 2) return null;
+        const isLast = i === entries.length - 1;
         const amount = parseFloat(parts[0]);
-        const years = parseFloat(parts[1]);
+        const yearsRaw = parts[1].trim().toLowerCase();
         if (!isFinite(amount) || amount < 0) return null;
+        if (isLast && (yearsRaw === '' || yearsRaw === '0' || yearsRaw === 'rest')) {
+          chunks.push({ amount: amount, years: Infinity });
+          continue;
+        }
+        const years = parseFloat(yearsRaw);
         if (!isFinite(years) || years <= 0) return null;
         chunks.push({ amount: amount, years: Math.floor(years) });
       }
@@ -609,21 +637,29 @@
 
     function applyQuery() {
       const params = new URLSearchParams(window.location.search);
-      if (params.has('age')) ageEl.value = params.get('age');
+      if (params.has('born')) {
+        bornEl.value = params.get('born');
+      } else if (params.has('age')) {
+        const legacyAge = parseFloat(params.get('age'));
+        if (isFinite(legacyAge)) bornEl.value = new Date().getFullYear() - Math.floor(legacyAge);
+      }
+      if (params.has('until')) untilEl.value = params.get('until');
       if (params.has('inflation')) inflationEl.value = params.get('inflation');
       if (params.has('capital')) capitalEl.value = params.get('capital');
       if (params.has('return')) returnEl.value = params.get('return');
 
       const expenses = parseChunksParam(params.getAll('exp'));
       if (expenses) replaceChunks(expenseListEl, expenses);
-      const salaries = parseChunksParam(params.getAll('sal'));
-      if (salaries) replaceChunks(salaryListEl, salaries);
+      let incomeEntries = params.getAll('inc');
+      if (incomeEntries.length === 0) incomeEntries = params.getAll('sal');
+      const incomes = parseChunksParam(incomeEntries);
+      if (incomes) replaceChunks(incomeListEl, incomes);
     }
 
     function init() {
       // Seed default chunks
-      createChunkRow(expenseListEl, 1500, 30);
-      createChunkRow(salaryListEl, 4000, 20);
+      createChunkRow(expenseListEl, 2500, Infinity);
+      createChunkRow(incomeListEl, 7500, 2);
       applyQuery();
       syncAddButtons();
       update();
@@ -631,46 +667,54 @@
 
     function money(v) {
       const sign = v < 0 ? '-' : '';
-      return sign + '$' + Math.round(Math.abs(v)).toLocaleString('en-US');
+      return sign + Math.round(Math.abs(v)).toLocaleString('en-US');
     }
 
     function moneyCompact(v) {
       const abs = Math.abs(v);
       const sign = v < 0 ? '-' : '';
-      if (abs >= 1e9) return sign + '$' + (abs / 1e9).toFixed(abs >= 1e10 ? 0 : 1) + 'B';
-      if (abs >= 1e6) return sign + '$' + (abs / 1e6).toFixed(abs >= 1e7 ? 0 : 1) + 'M';
-      if (abs >= 1e3) return sign + '$' + Math.round(abs / 1e3) + 'k';
-      return sign + '$' + Math.round(abs);
+      if (abs >= 1e9) return sign + (abs / 1e9).toFixed(abs >= 1e10 ? 0 : 1) + 'B';
+      if (abs >= 1e6) return sign + (abs / 1e6).toFixed(abs >= 1e7 ? 0 : 1) + 'M';
+      if (abs >= 1e3) return sign + Math.round(abs / 1e3) + 'k';
+      return sign + Math.round(abs);
     }
 
     function computeProjection() {
-      const age = parseFloat(ageEl.value);
+      const currentYear = new Date().getFullYear();
+      const birthYear = parseFloat(bornEl.value.trim());
+      const untilRaw = untilEl.value.trim();
+      const until = untilRaw === '' ? DEFAULT_UNTIL_AGE : parseFloat(untilRaw);
       const inflationPct = parseFloat(inflationEl.value);
       const capital = parseFloat(capitalEl.value);
       const returnPct = parseFloat(returnEl.value);
       const expenses = readChunks(expenseListEl);
-      const salaries = readChunks(salaryListEl);
+      const incomes = readChunks(incomeListEl);
 
-      if (!isFinite(age) || age < 0 || age > MAX_AGE) {
-        return { error: 'Age must be a number between 0 and 90.' };
+      if (!isFinite(birthYear) || !Number.isInteger(birthYear) || birthYear < currentYear - 99 || birthYear > currentYear) {
+        return { error: 'Year born must be a 4-digit year between ' + (currentYear - 99) + ' and ' + currentYear + '.' };
+      }
+      const age = currentYear - birthYear;
+      if (!isFinite(until) || !Number.isInteger(until) || until < age || until > 99) {
+        return { error: 'Until age must be a two-digit age between ' + age + ' and 99.' };
       }
       if (!isFinite(inflationPct)) return { error: 'Inflation must be a number.' };
       if (!isFinite(returnPct)) return { error: 'Expected return must be a number.' };
       if (!isFinite(capital) || capital < 0) return { error: 'Initial capital must be a non-negative number.' };
-      if (!expenses) return { error: 'Each expense chunk needs a monthly amount ≥ 0 and years ≥ 1.' };
-      if (!salaries) return { error: 'Each salary chunk needs a monthly amount ≥ 0 and years ≥ 1.' };
+      if (!expenses) return { error: 'Each expense chunk needs a monthly amount ≥ 0 and years ≥ 1 (last chunk may be empty for the rest).' };
+      if (!incomes) return { error: 'Each net income chunk needs a monthly amount ≥ 0 and years ≥ 1 (last chunk may be empty for the rest).' };
 
-      const startAge = Math.floor(age);
+      const startAge = age;
+      const endAge = until;
       const inflation = inflationPct / 100;
       const ret = returnPct / 100;
-      const startYear = new Date().getFullYear();
+      const startYear = currentYear;
       const rows = [];
 
       let nw = capital;
       rows.push({
         age: startAge,
         year: startYear,
-        salary: chunkAmountAt(salaries, 0, false),
+        income: chunkAmountAt(incomes, 0, false),
         expense: chunkAmountAt(expenses, 0, true),
         cashFlow: 0,
         growth: 0,
@@ -678,19 +722,19 @@
         realNetWorth: nw
       });
 
-      const totalYears = MAX_AGE - startAge;
+      const totalYears = endAge - startAge;
       for (let i = 1; i <= totalYears; i++) {
         const factor = Math.pow(1 + inflation, i);
-        const salaryNominal = chunkAmountAt(salaries, i - 1, false) * factor;
+        const incomeNominal = chunkAmountAt(incomes, i - 1, false) * factor;
         const expenseNominal = chunkAmountAt(expenses, i - 1, true) * factor;
-        const cashFlow = 12 * (salaryNominal - expenseNominal);
+        const cashFlow = 12 * (incomeNominal - expenseNominal);
         const growth = nw * ret;
         nw = nw + growth + cashFlow;
 
         rows.push({
           age: startAge + i,
           year: startYear + i,
-          salary: salaryNominal,
+          income: incomeNominal,
           expense: expenseNominal,
           cashFlow: cashFlow,
           growth: growth,
@@ -720,8 +764,8 @@
     function renderChart(rows) {
       const n = rows.length;
       const chartWidth = Math.max(640, n * 20 + 90);
-      const chartHeight = 360;
-      const margin = { top: 18, right: 20, bottom: 46, left: 68 };
+      const chartHeight = 380;
+      const margin = { top: 18, right: 20, bottom: 66, left: 68 };
       const plotW = chartWidth - margin.left - margin.right;
       const plotH = chartHeight - margin.top - margin.bottom;
 
@@ -773,8 +817,8 @@
         const h = Math.max(1, Math.abs(zeroY - yVal));
         const fill = r.netWorth >= 0 ? 'url(#barPos)' : '#e05656';
         parts.push('<rect x="' + x.toFixed(1) + '" y="' + top.toFixed(1) + '" width="' + barW.toFixed(1) +
-          '" height="' + h.toFixed(1) + '" rx="2" fill="' + fill + '" opacity="0.92"><title>Age ' + r.age + ': ' +
-          money(r.netWorth) + '</title></rect>');
+          '" height="' + h.toFixed(1) + '" rx="2" fill="' + fill + '" opacity="0.92"><title>Age ' + r.age + ' (' +
+          r.year + '): ' + money(r.netWorth) + '</title></rect>');
       }
 
       // X labels
@@ -783,12 +827,14 @@
         if (i % labelEvery !== 0 && i !== n - 1) continue;
         if (i !== n - 1 && n - 1 - i < labelEvery * 0.6) continue;
         const cx = margin.left + i * slot + slot / 2;
-        parts.push('<text x="' + cx.toFixed(1) + '" y="' + (chartHeight - margin.bottom + 20) +
-          '" text-anchor="middle" font-size="11" fill="#6b7280">' + rows[i].age + '</text>');
+        parts.push('<text x="' + cx.toFixed(1) + '" y="' + (chartHeight - margin.bottom + 18) +
+          '" text-anchor="middle" font-size="10.5" fill="#6b7280">' + rows[i].age + ' yrs</text>');
+        parts.push('<text x="' + cx.toFixed(1) + '" y="' + (chartHeight - margin.bottom + 31) +
+          '" text-anchor="middle" font-size="10.5" fill="#9aa3b2">(' + rows[i].year + ')</text>');
       }
 
       parts.push('<text x="' + (chartWidth / 2) + '" y="' + (chartHeight - 6) +
-        '" text-anchor="middle" font-size="12" fill="#5c6778">Age</text>');
+        '" text-anchor="middle" font-size="12" fill="#5c6778">Age (year)</text>');
 
       parts.push('</svg>');
       chartEl.innerHTML = parts.join('');
@@ -800,9 +846,8 @@
         if (r.netWorth < 0) classes.push('negative');
         if (idx === rows.length - 1) classes.push('final-row');
         return '<tr' + (classes.length ? ' class="' + classes.join(' ') + '"' : '') + '>' +
-          '<td>' + r.age + '</td>' +
-          '<td>' + r.year + '</td>' +
-          '<td>' + money(r.salary) + '</td>' +
+          '<td>' + r.age + ' yrs (' + r.year + ')</td>' +
+          '<td>' + money(r.income) + '</td>' +
           '<td>' + money(r.expense) + '</td>' +
           '<td>' + money(r.cashFlow) + '</td>' +
           '<td>' + money(r.growth) + '</td>' +
@@ -834,7 +879,8 @@
         '<div class="' + finalClass + '">' +
         '<span class="label">Projection</span>' +
         '<span class="value">' + rows.length + ' years</span>' +
-        '<span class="sub">to age ' + MAX_AGE + ' · ' + (inflation * 100).toFixed(1) + '% inflation</span>' +
+        '<span class="sub">' + rows[0].year + '–' + final.year + ' · to age ' + final.age + ' · ' +
+        (inflation * 100).toFixed(1) + '% inflation</span>' +
         '</div>';
     }
 
@@ -856,6 +902,13 @@
     form.addEventListener('submit', function (e) {
       e.preventDefault();
       update();
+    });
+
+    bornEl.addEventListener('input', function () {
+      if (bornEl.value.length > 4) bornEl.value = bornEl.value.slice(0, 4);
+    });
+    untilEl.addEventListener('input', function () {
+      if (untilEl.value.length > 2) untilEl.value = untilEl.value.slice(0, 2);
     });
 
     form.addEventListener('input', update);
