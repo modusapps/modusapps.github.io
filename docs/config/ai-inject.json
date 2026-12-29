@@ -1,4 +1,5 @@
 {
+  "deprecated": "remove after feb 2027",
   "claude": {
     "dropdownOrder": 1,
     "url": "https://claude.ai/new",
@@ -22,9 +23,9 @@
     "url": "https://gemini.google.com/app",
     "host": "gemini.google.com",
     "TEXTAREA": [
+      ".textarea",
       "div[contenteditable=\"true\"]",
-      "[contenteditable=\"true\"]",
-      ".textarea"
+      "[contenteditable=\"true\"]"
     ],
     "TEXTAREA_FILL_TYPE": "innerHTML.p",
     "SUBMIT_BUTTON": [
@@ -64,14 +65,14 @@
     ],
     "TEXTAREA_FILL_TYPE": "innerHTML.p",
     "SUBMIT_BUTTON": [
-      "button[aria-label='Submit']",
-      "body form button[type='submit']"
+      "body form button[type='submit']",
+      "button[aria-label='Submit']"
     ],
     "dropdownOrder": 4
   },
   "mistral": {
     "dropdownOrder": 5,
-    "url": "https://chat.mistral.ai/chat",
+    "url": "https://chat.mistral.ai/work",
     "host": "chat.mistral.ai",
     "name": "Mistral",
     "TEXTAREA": [
@@ -89,6 +90,8 @@
   },
   "deepseek": {
     "dropdownOrder": 6,
+    "enabled": false,
+    "disabledReadon": "fills textarea but submit disabled 29/12/2026",
     "host": "chat.deepseek.com",
     "url": "https://chat.deepseek.com/",
     "name": "Deepseek",
@@ -96,7 +99,7 @@
       "textarea[name='search']",
       "textarea:first"
     ],
-    "TEXTAREA_FILL_TYPE": "innerHTML.div",
+    "TEXTAREA_FILL_TYPE": "innerText",
     "SUBMIT_BUTTON": [
       "div.ds-icon-button",
       "div.ds-icon"

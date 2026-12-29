@@ -1,0 +1,14 @@
+{
+
+  "actionButtons": {
+    "commands": [
+      {
+        "name": "run",
+        "command": "./run"
+      }
+    ],
+    "defaultColor": "white",
+    "reloadButton": "↻",
+    "loadNpmCommands": false
+  }
+}

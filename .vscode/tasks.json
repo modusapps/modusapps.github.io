@@ -1,0 +1,39 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "type": "npm",
+      "script": "dist:dev",
+      "path": "ext",
+      "problemMatcher": [],
+      "label": "Ext: build-dev"
+    },
+    {
+      "type": "npm",
+      "script": "watch",
+      "path": "ext",
+      "problemMatcher": [],
+      "label": "Ext: watch"
+    },
+    {
+      "type": "shell",
+      "command": "/bin/bash",
+      "args": ["run", "build-prod"],
+      "options": {
+        "cwd": "${workspaceFolder}"
+      },
+      "problemMatcher": [],
+      "label": "Ext: build prod"
+    },
+    {
+      "type": "shell",
+      "command": "sh",
+      "args": ["run", "deploy"],
+      "options": {
+        "cwd": "${workspaceFolder}"
+      },
+      "problemMatcher": [],
+      "label": "Ext: deploy"
+    }
+  ]
+}

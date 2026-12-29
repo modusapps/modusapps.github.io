@@ -1,1 +1,1 @@
-npx serve docs
+npx serve  --cors docs
