@@ -1,5 +1,7 @@
 {
-
+ "files.readonlyInclude": {
+    "**/*.readonly*/**": true
+  },
   "actionButtons": {
     "commands": [
       {

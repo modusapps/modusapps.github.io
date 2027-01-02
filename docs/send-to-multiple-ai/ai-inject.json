@@ -7,13 +7,16 @@
     "TEXTAREA": [
       ".ProseMirror",
       "fieldset div[contenteditable='true']",
-      "textarea:first"
+      "textarea:first",
+      "div[contenteditable='true']"
     ],
     "TEXTAREA_FILL_TYPE": "innerHTML.p",
     "SUBMIT_BUTTON": [
       "button[aria-label='Send message']",
       "fieldset button[aria-label='Send message']",
-      "fieldset button[aria-label='Send Message']"
+      "fieldset button[aria-label='Send Message']",
+      "fieldset button:first",
+      "button"
     ]
   },
   "gemini": {
@@ -32,7 +35,9 @@
       "button.mat-mdc-icon-button",
       "main button.send-button[aria-label='Send message']",
       "button.send-button",
-      "main button[aria-label='Send']"
+      "main button[aria-label='Send']",
+      "main button",
+      "button"
     ]
   },
   "chatgpt": {
@@ -51,7 +56,10 @@
       "button[type=\"submit\"]",
       "main form button[aria-label='Send prompt']",
       "button[aria-label=\"Send prompt\"]",
-      "button[data-testid=\"send-button\"]"
+      "button[data-testid=\"send-button\"]",
+      "main form button",
+      "form button",
+      "button"
     ]
   },
   "grok": {
@@ -65,7 +73,9 @@
     "TEXTAREA_FILL_TYPE": "innerHTML.p",
     "SUBMIT_BUTTON": [
       "body form button[type='submit']",
-      "button[aria-label='Submit']"
+      "form button[type='submit']",
+      "button[aria-label='Submit']",
+      "button"
     ],
     "dropdownOrder": 4
   },
@@ -84,7 +94,8 @@
     "SUBMIT_BUTTON": [
       "form button[aria-label='Send']",
       "button[aria-label='Send']",
-      "form button[type='submit']"
+      "form button[type='submit']",
+      "form button"
     ]
   },
   "deepseek": {
