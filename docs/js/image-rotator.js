@@ -3,11 +3,17 @@
  *
  * Markup:
  *   <div class="image-rotator" data-rotator data-interval="4000">
- *     <img class="rotator-slide is-active" src="..." alt="...">
- *     <img class="rotator-slide" src="..." alt="...">
- *     <button type="button" class="rotator-btn rotator-prev" aria-label="Previous image">&#10094;</button>
- *     <button type="button" class="rotator-btn rotator-next" aria-label="Next image">&#10095;</button>
+ *     <div class="rotator-frame">
+ *       <img class="rotator-slide is-active" src="..." alt="...">
+ *       <img class="rotator-slide" src="..." alt="...">
+ *       <button type="button" class="rotator-btn rotator-prev" aria-label="Previous image">&#10094;</button>
+ *       <button type="button" class="rotator-btn rotator-next" aria-label="Next image">&#10095;</button>
+ *     </div>
+ *     <div class="rotator-caption" aria-live="polite"></div>
  *   </div>
+ *
+ * The caption element shows the active image's alt text. If it is omitted
+ * from the markup, it is created automatically.
  *
  * Options (data attributes):
  *   data-interval="4000"  - time in ms between automatic slides (default 4000)
@@ -22,6 +28,13 @@
 
     var prevBtn = root.querySelector('.rotator-prev');
     var nextBtn = root.querySelector('.rotator-next');
+    var caption = root.querySelector('.rotator-caption');
+    if (!caption) {
+      caption = document.createElement('div');
+      caption.className = 'rotator-caption';
+      caption.setAttribute('aria-live', 'polite');
+      root.appendChild(caption);
+    }
     var interval = parseInt(root.getAttribute('data-interval'), 10) || 4000;
     var autoPlay = root.getAttribute('data-autoplay') !== 'false';
     var current = 0;
@@ -39,6 +52,7 @@
       slides[current].classList.remove('is-active');
       current = (index + slides.length) % slides.length;
       slides[current].classList.add('is-active');
+      caption.textContent = slides[current].getAttribute('alt') || '';
     }
 
     function next() {

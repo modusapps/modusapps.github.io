@@ -106,15 +106,35 @@
     }
 
     .image-rotator {
-      position: relative;
       width: 80%;
       max-width: 960px;
       margin: 0 auto;
+    }
+
+    .rotator-frame {
+      position: relative;
       aspect-ratio: 1280 / 520;
       border-radius: 10px;
       overflow: hidden;
       background: rgba(0, 0, 0, 0.15);
       box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+    }
+
+    .rotator-caption {
+      width: 100%;
+      margin-top: 8px;
+      padding: 1px 10px;
+      box-sizing: border-box;
+      border: 1px solid #b5b5b5;
+      border-radius: 6px;
+      background: #ececec;
+      color: #555;
+      font-size: 0.9em;
+      line-height: 1.6;
+      text-align: center;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
     .rotator-slide {
@@ -628,14 +648,18 @@
       </div>
 
       <div class="popup-preview">
-        <div class="image-rotator" data-rotator data-interval="4000" tabindex="0" aria-label="Extension screenshots">
-          <img src="images/screenshots/02history.png" alt="Prompt history in Send to Multiple AIs"
-            class="rotator-slide is-active">
-          <img src="images/screenshots/03claude.png" alt="Prompt sent to Claude" class="rotator-slide">
-          <img src="images/screenshots/04gemini.png" alt="Prompt sent to Gemini" class="rotator-slide">
-          <img src="images/screenshots/05options.png" alt="Send to Multiple AIs options" class="rotator-slide">
-          <button type="button" class="rotator-btn rotator-prev" aria-label="Previous image">&#10094;</button>
-          <button type="button" class="rotator-btn rotator-next" aria-label="Next image">&#10095;</button>
+        <div class="image-rotator" data-rotator data-interval="6000" tabindex="0" aria-label="Extension screenshots">
+          <div class="rotator-frame">
+            <img src="images/screenshots/01main.png" alt="Main interface" class="rotator-slide is-active">
+            <img src="images/screenshots/02history.png" alt="Prompt history in Send to Multiple AIs"
+              class="rotator-slide">
+            <img src="images/screenshots/03claude.png" alt="Prompt sent to Claude" class="rotator-slide">
+            <img src="images/screenshots/04gemini.png" alt="Prompt sent to Gemini" class="rotator-slide">
+            <img src="images/screenshots/05options.png" alt="Send to Multiple AIs options" class="rotator-slide">
+            <button type="button" class="rotator-btn rotator-prev" aria-label="Previous image">&#10094;</button>
+            <button type="button" class="rotator-btn rotator-next" aria-label="Next image">&#10095;</button>
+          </div>
+          <div class="rotator-caption" aria-live="polite">Main interface</div>
         </div>
       </div>
     </header>
